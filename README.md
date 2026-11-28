@@ -135,6 +135,15 @@ pnpm run verify:molecules
 pnpm run verify:shell
 ```
 
+### Verification notes
+
+- **Shelves/progress/ratings math** is covered at two levels: `src/lib/components/ui-math-battery.test.ts` renders the real components and pins the displayed arithmetic (page-by-page percentages, star averages, histogram shares), and `src/lib/state/persistence-roundtrip.test.ts` round-trips shelf and rating writes through the same validation a Firestore read applies. Interactivity (drag, commit, rollback) is certified by the `verify:*` harnesses above.
+- **Catalog data provenance:** every production surface reads catalog data live through the Firestore gateway (`src/lib/data/catalog-gateway.ts`). Deterministic fixtures exist only for tests and the dev galleries — which 404 in production builds and label their content as sample data. `src/lib/data/catalog-honesty.test.ts` locks this chain.
+- **Console-only step — emulator suite:** `test:emulator` needs the Docker Firebase emulator and must be run from a console:
+  `pnpm run emulator:up && pnpm run emulator:seed && pnpm run emulator:verify && pnpm run test:emulator`
+  (then `pnpm run emulator:down`). The seeder writes through the client SDK, so the shipped
+  `firestore.rules` are exercised on every provisioning run.
+
 ---
 
 ## Production Build
@@ -143,6 +152,11 @@ pnpm run verify:shell
 pnpm run build
 pnpm run preview
 ```
+
+> **Adapter note:** the build uses `@sveltejs/adapter-auto`, which detects no supported production
+> environment here, so no deployment adapter is pinned. Install the adapter for your target
+> platform (e.g. `@sveltejs/adapter-node`, `@sveltejs/adapter-vercel`) before deploying;
+> `pnpm run build` and `pnpm run preview` work as-is.
 
 ---
 

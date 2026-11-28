@@ -57,7 +57,7 @@
 
 <a
   href="#main-content"
-  class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-control)] focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+  class="absolute left-4 -top-24 z-50 rounded-[var(--radius-control)] bg-primary-600 px-4 py-2 text-sm font-semibold text-white focus:top-4"
 >
   Skip to main content
 </a>

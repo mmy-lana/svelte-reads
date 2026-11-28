@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=22.18"
   },
@@ -25,20 +26,20 @@
     "verify:shell": "node scripts/verify-shell.ts"
   },
   "dependencies": {
-    "firebase": "latest",
-    "zod": "^4.6.5"
+    "firebase": "12.19.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@sveltejs/adapter-auto": "latest",
-    "@sveltejs/kit": "latest",
-    "@sveltejs/vite-plugin-svelte": "latest",
-    "@tailwindcss/vite": "latest",
+    "@sveltejs/adapter-auto": "7.0.1",
+    "@sveltejs/kit": "2.70.3",
+    "@sveltejs/vite-plugin-svelte": "7.3.0",
+    "@tailwindcss/vite": "4.3.3",
     "@types/node": "^26.6.2",
-    "svelte": "latest",
-    "svelte-check": "latest",
-    "tailwindcss": "latest",
+    "svelte": "5.57.1",
+    "svelte-check": "4.7.6",
+    "tailwindcss": "4.3.3",
     "typescript": "^5.9.3",
-    "vite": "latest",
+    "vite": "8.3.0",
     "vitest": "^5.0.1"
   }
 }

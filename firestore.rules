@@ -149,6 +149,15 @@ service cloud.firestore {
                 request.resource.data.reviewsCount == resource.data.reviewsCount - 1
                 && !existsAfter(/databases/$(database)/documents/reviews/$(request.auth.uid + '_' + bookId))
               )
+              // DATA-03: a delete whose counter already sits at zero must clamp
+              // instead of moving below zero. The clamp leaves the counter
+              // unchanged, so it is allowed only alongside the same deletion
+              // proof — the counter itself still may not move here.
+              || (
+                resource.data.reviewsCount == 0
+                && request.resource.data.reviewsCount == 0
+                && !existsAfter(/databases/$(database)/documents/reviews/$(request.auth.uid + '_' + bookId))
+              )
             )
           )
         );

@@ -7,8 +7,10 @@
  * the shipped `firestore.rules` are exercised on the way in, and every
  * aggregate is computed with the same pure rating utilities the app uses.
  *
- * Idempotent: re-running overwrites documents (create on first run, owner
- * update afterwards) and reuses existing Auth emulator accounts.
+ * Idempotent: re-running overwrites reader-owned documents (create on first
+ * run, owner update afterwards) and reuses existing Auth emulator accounts.
+ * Catalog documents are only created when missing — SEC-01 makes their
+ * metadata immutable to clients, so an existing book is left untouched.
  *
  * Usage: pnpm run emulator:seed
  * Requires Node >= 22.18 (native TypeScript type stripping).
@@ -23,7 +25,7 @@ import {
   type Auth,
   type User
 } from 'firebase/auth';
-import { connectFirestoreEmulator, doc, getFirestore, setDoc, type Firestore } from 'firebase/firestore';
+import { connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc, type Firestore } from 'firebase/firestore';
 import {
   DEFAULT_EMULATOR_HOST,
   resolveEmulatorConfig,
@@ -419,9 +421,7 @@ async function ensureReader(auth: Auth, reader: SeedReaderDefinition): Promise<U
 }
 
 function buildProfile(reader: SeedReaderDefinition, uid: string, now: string): UserProfile {
-  const reviewsCount = reader.reviews.length;
   const booksReadCount = reader.shelves.filter((shelf) => shelf.status === 'read').length;
-  const pagesReadTotal = reader.shelves.reduce((total, shelf) => total + shelf.progressPages, 0);
 
   return {
     uid,
@@ -437,11 +437,14 @@ function buildProfile(reader: SeedReaderDefinition, uid: string, now: string): U
       targetBooks: reader.readingGoalTarget,
       completedBooks: booksReadCount
     },
+    // SEC-02 contract: `stats` counters are owned by trusted backend sync, so
+    // the security rules accept a profile create only with zeroed counters —
+    // the seed is a rules-respecting client and must start every reader at 0.
     stats: {
-      reviewsCount,
-      ratingsCount: reader.reviews.length,
-      booksReadCount,
-      pagesReadTotal
+      reviewsCount: 0,
+      ratingsCount: 0,
+      booksReadCount: 0,
+      pagesReadTotal: 0
     },
     preferences: {
       allowSpoilersDefault: false,
@@ -483,6 +486,8 @@ async function main(): Promise<void> {
 
   let shelfWrites = 0;
   let reviewWrites = 0;
+  let catalogWrites = 0;
+  let catalogSkipped = 0;
 
   for (const reader of SEED_READERS) {
     const user = await ensureReader(auth, reader);
@@ -495,7 +500,19 @@ async function main(): Promise<void> {
       );
     }
 
-    await setDoc(doc(db, 'users', user.uid), profile);
+    // Idempotent re-runs must land on the owner-update path, whose allowlist
+    // forbids touching `createdAt`; carry the stored timestamp forward so the
+    // overwrite changes only fields a client is allowed to edit.
+    const profileRef = doc(db, 'users', user.uid);
+    const storedProfile = await getDoc(profileRef);
+    const profileToWrite = storedProfile.exists()
+      ? {
+          ...profile,
+          createdAt:
+            (storedProfile.data() as { createdAt?: string }).createdAt ?? profile.createdAt
+        }
+      : profile;
+    await setDoc(profileRef, profileToWrite);
     console.log(`  \u2714 users/${user.uid} — ${reader.displayName} (@${reader.handle})`);
 
     for (const shelfDefinition of reader.shelves) {
@@ -623,12 +640,25 @@ async function main(): Promise<void> {
       throw new Error(`Seed book ${book.isbn13} failed validation: ${validation.errors.join('; ')}`);
     }
 
-    await setDoc(doc(db, 'books', book.id), book);
+    // SEC-01 makes catalog metadata immutable for clients, and the counter
+    // branches in the rules only open when a counter actually moves — so an
+    // idempotent re-run leaves an existing catalog document untouched.
+    const bookRef = doc(db, 'books', book.id);
+    if ((await getDoc(bookRef)).exists()) {
+      catalogSkipped += 1;
+      continue;
+    }
+
+    await setDoc(bookRef, book);
+    catalogWrites += 1;
   }
 
   await signOut(auth);
 
-  console.log(`  \u2714 books — ${SEED_BOOKS.length} catalog documents`);
+  console.log(
+    `  \u2714 books — ${catalogWrites} catalog documents` +
+      (catalogSkipped > 0 ? ` (${catalogSkipped} already present, left untouched)` : '')
+  );
   console.log(`  \u2714 userShelves — ${shelfWrites} shelf rows`);
   console.log(`  \u2714 reviews — ${reviewWrites} published reviews`);
   console.log(

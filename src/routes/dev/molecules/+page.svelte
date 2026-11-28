@@ -145,6 +145,13 @@
       guard, and the rating histogram — rendered here so their behaviour can be certified at 360,
       390, 430, and 768px.
     </p>
+    <p
+      class="rounded-[var(--radius-control)] border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-200"
+      data-sample-label
+    >
+      Sample data — every book, rating count, and shelf state on this page is a synthetic
+      certification fixture, not live catalog content.
+    </p>
   </header>
 
   <section class="space-y-4" data-section="book-cards">
