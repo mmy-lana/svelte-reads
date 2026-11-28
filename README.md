@@ -3,7 +3,7 @@
 A modern, high-performance book discovery and community review platform built with SvelteKit 2, Svelte 5 Runes, Tailwind CSS v4, and Firebase.
 
 - Live Application: [https://svelte-reads.vercel.app](https://svelte-reads.vercel.app)
-- Stack: SvelteKit 2 + Svelte 5 (Runes) + Tailwind CSS v4 + Firebase 11 (Emulator-Ready)
+- Stack: SvelteKit 2 + Svelte 5 (Runes) + Tailwind CSS v4 + Firebase 12 (Emulator-Ready)
 
 ---
 
