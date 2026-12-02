@@ -29,8 +29,18 @@
 
   let searchInput: HTMLInputElement | null = $state(null);
   let initialized = $state(false);
-  /** Last query string written by this page, so the URL effect ignores our own writes. */
-  let mirroredSearch = $state<string | null>(null);
+  /**
+   * Query string whose filters are already loaded into the store.
+   *
+   * The inbound effect below both reads and writes `searchStore.filters`, so
+   * without this guard it re-invalidates itself: each write re-runs the effect,
+   * which writes again. Recording the applied string makes the follow-up run a
+   * no-op. That is not merely defensive — when reads resolve immediately (the
+   * demo catalog, a warm cache) the effect loop never yields to the macrotask
+   * queue, so neither the URL mirroring timer nor anything else gets a chance to
+   * break the cycle.
+   */
+  let appliedSearch = $state<string | null>(null);
 
   function applyParams(search: URLSearchParams): void {
     applySearchParams(search, searchStore);
@@ -39,6 +49,7 @@
   $effect(() => {
     if (initialized) return;
     initialized = true;
+    appliedSearch = page.url.search;
     applyParams(page.url.searchParams);
     void catalogStore.loadGenres();
     void searchStore.flush();
@@ -47,7 +58,8 @@
   // Inbound links (a genre chip, a header search) update the filters.
   $effect(() => {
     const search = page.url.search;
-    if (!initialized || search === mirroredSearch) return;
+    if (!initialized || search === appliedSearch) return;
+    appliedSearch = search;
     applyParams(page.url.searchParams);
     void searchStore.flush();
   });
@@ -58,8 +70,7 @@
     if (!initialized || target === page.url.pathname + page.url.search) return;
 
     const timer = setTimeout(() => {
-      const url = new URL(target, window.location.origin);
-      mirroredSearch = url.search;
+      appliedSearch = new URL(target, window.location.origin).search;
       void goto(target, { replaceState: true, keepFocus: true, noScroll: true });
     }, 250);
 
