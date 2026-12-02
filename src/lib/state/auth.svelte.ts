@@ -29,6 +29,7 @@ import {
   describeWriteFailure
 } from '$lib/data/errors';
 import { normalizeHandle, parseUserProfile } from '$lib/validation/schemas';
+import { demoAuthGateway, demoModeEnabled } from '$lib/demo';
 import type { UserProfile } from '$lib/types/domain';
 
 /** The subset of the Firebase user the app relies on. */
@@ -383,4 +384,4 @@ export function createAuthStore(options: AuthStoreOptions = {}): AuthStore {
   return new AuthStore(options);
 }
 
-export const authState = createAuthStore();
+export const authState = createAuthStore(demoModeEnabled ? { gateway: demoAuthGateway() } : {});

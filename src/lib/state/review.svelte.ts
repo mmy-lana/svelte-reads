@@ -36,6 +36,7 @@ import {
 } from '$lib/data/errors';
 import { normalizeHandle } from '$lib/validation/schemas';
 import { authState, type AuthUser } from '$lib/state/auth.svelte';
+import { demoModeEnabled, demoReviewGateway } from '$lib/demo';
 import type { Book, Review, ReviewDraft, ReviewSortOption } from '$lib/types/domain';
 
 export { DuplicateReviewError };
@@ -509,4 +510,6 @@ export function createReviewStore(options: ReviewStoreOptions = {}): ReviewStore
   return new ReviewStore(options);
 }
 
-export const reviewStore = createReviewStore();
+export const reviewStore = createReviewStore(
+  demoModeEnabled ? { gateway: demoReviewGateway() } : {}
+);

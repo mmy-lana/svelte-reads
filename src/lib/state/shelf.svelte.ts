@@ -35,6 +35,7 @@ import {
   type ShelfGateway
 } from '$lib/data/shelf-gateway';
 import { authState, type AuthUser } from '$lib/state/auth.svelte';
+import { demoModeEnabled, demoShelfGateway } from '$lib/demo';
 import type {
   Book,
   BookRatingAggregates,
@@ -517,4 +518,6 @@ export function createShelfStore(options: ShelfStoreOptions = {}): ShelfStore {
   return new ShelfStore(options);
 }
 
-export const shelfStore = createShelfStore();
+export const shelfStore = createShelfStore(
+  demoModeEnabled ? { gateway: demoShelfGateway() } : {}
+);

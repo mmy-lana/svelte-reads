@@ -19,6 +19,7 @@ import {
   type CatalogQuery
 } from '$lib/data/catalog-gateway';
 import { describeReadFailure } from '$lib/data/errors';
+import { demoCatalogGateway, demoModeEnabled } from '$lib/demo';
 import { retryRead } from '$lib/data/retry';
 import type { Book, BookSearchFilters, BookSortField, SortDirection } from '$lib/types/domain';
 import { DEFAULT_BOOK_SEARCH_FILTERS } from '$lib/types/domain';
@@ -352,4 +353,6 @@ export function createSearchStore(options: SearchStoreOptions = {}): SearchStore
   return new SearchStore(options);
 }
 
-export const searchStore = createSearchStore();
+export const searchStore = createSearchStore(
+  demoModeEnabled ? { gateway: demoCatalogGateway() } : {}
+);

@@ -15,6 +15,7 @@ import {
   firebaseWebConfig,
   type EmulatorConnectionConfig
 } from '$lib/firebase/config';
+import { demoModeEnabled } from '$lib/demo/config';
 
 declare global {
   /** Survives Vite HMR module re-evaluation so emulators are never bound twice. */
@@ -145,4 +146,7 @@ export function getFirebaseConfigIssues(): string[] {
   return firebaseConfigIssues;
 }
 
-connectToEmulators();
+// A demo build never reaches a backend, so the emulator binding is skipped even
+// when the deploy environment still carries `VITE_FIREBASE_USE_EMULATOR=true` —
+// otherwise a static deploy would log connection failures against 127.0.0.1.
+if (!demoModeEnabled) connectToEmulators();

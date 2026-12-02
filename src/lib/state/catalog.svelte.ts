@@ -8,6 +8,7 @@
  */
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { FirestoreCatalogGateway, type CatalogGateway } from '$lib/data/catalog-gateway';
+import { demoCatalogGateway, demoModeEnabled } from '$lib/demo';
 import { describeReadFailure } from '$lib/data/errors';
 import { retryRead } from '$lib/data/retry';
 import type { Book, BookSortField, SortDirection } from '$lib/types/domain';
@@ -231,4 +232,6 @@ export function createCatalogStore(options: CatalogStoreOptions = {}): CatalogSt
   return new CatalogStore(options);
 }
 
-export const catalogStore = new CatalogStore();
+export const catalogStore = demoModeEnabled
+  ? new CatalogStore({ gateway: demoCatalogGateway() })
+  : new CatalogStore();

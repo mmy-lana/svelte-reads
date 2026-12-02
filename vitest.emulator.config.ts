@@ -18,6 +18,11 @@ export default defineConfig({
     include: ['src/**/*.integration.test.ts'],
     testTimeout: 20_000,
     hookTimeout: 20_000,
+    // These suites exist to exercise the real Firestore path, so the demo
+    // switch is pinned off even when the developer's `.env` enables it.
+    env: {
+      VITE_DEMO_MODE: 'false'
+    },
     reporters: ['default']
   }
 });

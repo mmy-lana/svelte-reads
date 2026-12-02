@@ -31,6 +31,7 @@ src/
 │   │   ├── molecules/              # Feature compounds (BookCardClean, ShelfSelector, SpoilerGuard)
 │   │   └── shells/                 # Shell wrappers (AppHeader, MobileBottomNav, EmptyState)
 │   ├── data/                       # Typed Firestore gateways with optimistic rollback & retries
+│   ├── demo/                       # Opt-in in-memory gateways + fixtures for frontend-only deploys
 │   ├── design/                     # Metrics contracts for 44px mobile touch targets & typography
 │   ├── firebase/                   # Client bootstrap with automatic Docker emulator detection
 │   ├── state/                      # Reactive Svelte 5 Runes stores (Auth, Shelf, Review, Catalog)
@@ -157,6 +158,48 @@ pnpm run preview
 > environment here, so no deployment adapter is pinned. Install the adapter for your target
 > platform (e.g. `@sveltejs/adapter-node`, `@sveltejs/adapter-vercel`) before deploying;
 > `pnpm run build` and `pnpm run preview` work as-is.
+
+---
+
+## Demo Mode (frontend-only deployment)
+
+A deployment with no Firebase project behind it can still be fully interactive. Set one
+environment value and the build serves an in-memory catalog instead of Firestore:
+
+```bash
+# .env (or the host's environment settings)
+VITE_DEMO_MODE=true
+VITE_FIREBASE_USE_EMULATOR=false
+```
+
+```bash
+pnpm run build   # ships the demo catalog
+```
+
+What the demo serves:
+
+- **15 catalog titles** across Classics, Science Fiction, Fantasy, Romance, Memoir, and Non-Fiction,
+  with real covers and community rating histograms.
+- **A signed-in reader** (`Ada Okonkwo`) with 10 shelves — 4 read, 2 in progress, 3 queued, 1 DNF —
+  an annual challenge, and profile statistics, so `/my-books`, `/profile`, and the discovery
+  goal ring all render real content.
+- **A community review feed** (30 reviews from five readers) with spoiler flags and helpful votes.
+- **Working writes:** shelving, progress, ratings (with recomputed Bayesian aggregates), reviews,
+  and helpful votes all behave normally. Changes persist in `localStorage`, so a demo visitor's
+  session survives a reload.
+
+Nothing else in the application changes: `VITE_DEMO_MODE` swaps the four gateways
+(`CatalogGateway`, `ShelfGateway`, `ReviewGateway`, `AuthGateway`) behind the existing rune stores,
+and the Firestore implementations stay in place, untouched, for non-demo builds. The demo database is
+**off by default**, is entirely client-side, and never contacts Firebase — the emulator binding is
+skipped even if `VITE_FIREBASE_USE_EMULATOR` is left enabled in the deploy environment.
+
+Resetting a demo visitor is `localStorage.removeItem('svelte-reads:demo:v1')`, or
+`resetDemoData()` from `$lib/demo`, which also reloads the page.
+
+Fixtures live in `src/lib/demo/seed.ts` and are validated against the same Zod document schemas the
+Firestore read path enforces (`src/lib/demo/seed.test.ts`), so an edited fixture fails the test suite
+rather than rendering a document the real app would reject.
 
 ---
 

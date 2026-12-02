@@ -18,6 +18,11 @@ declare global {
     readonly VITE_FIREBASE_MEASUREMENT_ID?: string;
     readonly VITE_FIREBASE_USE_EMULATOR?: string;
     readonly VITE_FIREBASE_EMULATOR_HOST?: string;
+    /**
+     * Serves the in-memory demo catalog instead of Firestore. Intended for
+     * frontend-only deployments; see `$lib/demo`.
+     */
+    readonly VITE_DEMO_MODE?: string;
   }
 }
 
